@@ -45,7 +45,7 @@ public class EventController {
 
         return ResponseEntity.ok("Event Deleted Successfully");
     }
-    @PostMapping("/event/{id}")
+    @PostMapping("/events/{id}")
     public ResponseEntity<EventResponse> updateEvent(@PathVariable ("id") UUID id, @RequestBody UpdateEventRequest updatedEvent){
         EventResponse eventResponse = eventService.updateEvent(id, updatedEvent);
         return ResponseEntity.ok(eventResponse);
