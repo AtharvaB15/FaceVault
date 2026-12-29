@@ -5,8 +5,11 @@ import com.facevault.events.entity.User;
 import com.facevault.events.mapper.UserMapper;
 import com.facevault.events.repository.UserRepo;
 import com.facevault.events.service.UserService;
+import com.facevault.events.util.EmailNormalizer;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -17,24 +20,19 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
 
     private final UserRepo userRepo;
-    @Override
-    public CreateUserResponse createUser(CreateUserRequest userRequest) {
-        User user = UserMapper.mapToUser(userRequest);
-        LocalDateTime now = LocalDateTime.now();
-        user.setCreatedAt(now);
-        user.setUpdatedAt(now);
-        User savedUser = userRepo.save(user);
-        return UserMapper.mapToCreateUserResponse(savedUser);
-    }
 
     @Override
     public UserResponse updateUser(UUID uuid, UpdateUserRequest userRequest) {
         User user = userRepo.findById(uuid)
                 .orElseThrow(()->
-                    new RuntimeException("User Not founc")
+                    new RuntimeException("User not found " + uuid)
                 );
+        String email = EmailNormalizer.normalize(userRequest.getEmail());
+        if (!email.equals(user.getEmail()) && userRepo.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already registered");
+        }
         user.setName(userRequest.getName());
-        user.setEmail(userRequest.getEmail());
+        user.setEmail(email);
         LocalDateTime now = LocalDateTime.now();
         user.setUpdatedAt(now);
         User updatedUser = userRepo.save(user);

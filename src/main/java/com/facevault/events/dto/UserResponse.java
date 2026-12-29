@@ -15,7 +15,8 @@ import java.util.UUID;
 public class UserResponse {
     private UUID uuid;
     private String name;
-    private Email email;
+    @Email
+    private String email;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

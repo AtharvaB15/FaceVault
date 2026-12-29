@@ -1,14 +1,13 @@
 package com.facevault.events.controller;
 
-import com.facevault.events.dto.CreateUserRequest;
-import com.facevault.events.dto.CreateUserResponse;
 
 import com.facevault.events.dto.UpdateUserRequest;
 import com.facevault.events.dto.UserResponse;
 import com.facevault.events.service.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,14 +23,9 @@ import java.util.UUID;
 public class UserController {
     private final UserService userService;
 
-    @PostMapping("/user")
-    public ResponseEntity<CreateUserResponse> createUser(@RequestBody CreateUserRequest userRequest){
-        CreateUserResponse createdUserResponse = userService.createUser(userRequest);
-        return new ResponseEntity<>(createdUserResponse, HttpStatus.CREATED);
-    }
-
     @PostMapping("/user/{id}")
-    public ResponseEntity<UserResponse> updateUser(@PathVariable ("id")UUID uuid, @RequestBody UpdateUserRequest userRequest){
+    @PreAuthorize("#uuid.toString() == authentication.name")
+    public ResponseEntity<UserResponse> updateUser(@PathVariable ("id")UUID uuid, @Valid @RequestBody UpdateUserRequest userRequest){
         UserResponse userResponse = userService.updateUser(uuid,userRequest);
         return ResponseEntity.ok(userResponse);
     }
@@ -47,6 +41,7 @@ public class UserController {
     }
 
     @DeleteMapping("/user/{id}")
+    @PreAuthorize("#uuid.toString() == authentication.name")
     public ResponseEntity<String> deleteUser(@PathVariable("id") UUID uuid){
         userService.deleteUser(uuid);
         return ResponseEntity.ok("User Deleted Successfully");
