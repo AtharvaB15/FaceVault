@@ -3,12 +3,17 @@ package com.facevault.events.service.impl;
 import com.facevault.events.dto.*;
 import com.facevault.events.entity.User;
 import com.facevault.events.mapper.UserMapper;
+import com.facevault.events.repository.EventMemberRepo;
+import com.facevault.events.repository.EventRepo;
+import com.facevault.events.repository.PhotoRepo;
 import com.facevault.events.repository.UserRepo;
 import com.facevault.events.service.UserService;
 import com.facevault.events.util.EmailNormalizer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -20,6 +25,9 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
 
     private final UserRepo userRepo;
+    private final EventRepo eventRepo;
+    private final PhotoRepo photoRepo;
+    private final EventMemberRepo eventMemberRepo;
 
     @Override
     public UserResponse updateUser(UUID uuid, UpdateUserRequest userRequest) {
@@ -55,10 +63,23 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void deleteUser(UUID uuid) {
         User user = userRepo.findById(uuid)
                 .orElseThrow(() ->
                         new RuntimeException("User not found " + uuid));
+        if (eventRepo.existsByOrganiser_Uuid(uuid) || photoRepo.existsByUploadedBy_Uuid(uuid)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Delete your events and photos first");
+        }
+        eventMemberRepo.deleteByUser_Uuid(uuid);
         userRepo.delete(user);
     }
+
+    @Override
+    public UserResponse getCurrentUser() {
+        String id = SecurityContextHolder.getContext().getAuthentication().getName();
+        return getUserById(UUID.fromString(id));
+    }
+
+
 }

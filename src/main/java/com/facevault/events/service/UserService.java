@@ -10,4 +10,5 @@ public interface UserService {
     UserResponse getUserById(UUID uuid);
     List<UserResponse> getAllUsers();
     void deleteUser(UUID uuid);
+    UserResponse getCurrentUser();
 }

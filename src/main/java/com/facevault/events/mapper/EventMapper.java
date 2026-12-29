@@ -19,16 +19,20 @@ public class EventMapper {
                 event.getName(),
                 event.getDescription(),
                 event.getJoinCode(),
+                event.getOrganiser().getUuid(),
+                event.getUploadPermission(),
                 event.getCreatedAt()
         );
     }
 
-    public static EventResponse mapToEventResponse(Event event){
+    public static EventResponse mapToEventResponse(Event event, boolean showJoinCode){
         return new EventResponse(
                 event.getId(),
                 event.getName(),
                 event.getDescription(),
-                event.getJoinCode(),
+                showJoinCode ? event.getJoinCode() : null,
+                event.getOrganiser().getUuid(),
+                event.getUploadPermission(),
                 event.getCreatedAt()
         );
     }

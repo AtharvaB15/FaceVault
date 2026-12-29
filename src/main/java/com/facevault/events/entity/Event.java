@@ -27,6 +27,12 @@ public class Event {
 
     private String description;
     private String joinCode;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UploadPermission uploadPermission = UploadPermission.MEMBERS;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "organiser_id", nullable = false)
+    private User organiser;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

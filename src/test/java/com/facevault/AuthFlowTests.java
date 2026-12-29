@@ -1,6 +1,7 @@
 package com.facevault;
 
 import com.facevault.events.entity.User;
+import com.facevault.events.repository.EventRepo;
 import com.facevault.events.repository.UserRepo;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,12 +33,15 @@ class AuthFlowTests {
     @Autowired
     UserRepo userRepo;
     @Autowired
+    EventRepo eventRepo;
+    @Autowired
     JwtEncoder jwtEncoder;
 
     final HttpClient client = HttpClient.newHttpClient();
 
     @BeforeEach
     void clean() {
+        eventRepo.deleteAll();
         userRepo.deleteAll();
     }
 

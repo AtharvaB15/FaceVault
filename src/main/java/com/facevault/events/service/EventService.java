@@ -10,9 +10,10 @@ import java.util.List;
 import java.util.UUID;
 
 public interface EventService {
-    CreateEventResponse createEvent(CreateEventRequest request);
-    EventResponse getEventById(UUID id);
-    List<EventResponse> getAllEvents();
-    void deleteEvent(UUID id);
-    EventResponse updateEvent(UUID id, UpdateEventRequest updatedEvent);
+    CreateEventResponse createEvent(CreateEventRequest request, UUID userId);
+    EventResponse getEventById(UUID id, UUID userId);
+    List<EventResponse> getAllEvents(UUID userId);
+    EventResponse joinEvent(String joinCode, UUID userId);
+    void deleteEvent(UUID id, UUID userId);
+    EventResponse updateEvent(UUID id, UpdateEventRequest updatedEvent, UUID userId);
 }

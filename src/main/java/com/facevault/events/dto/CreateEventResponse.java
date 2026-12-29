@@ -1,5 +1,6 @@
 package com.facevault.events.dto;
 
+import com.facevault.events.entity.UploadPermission;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,5 +18,7 @@ public class CreateEventResponse {
     private String name;
     private String description;
     private String joinCode;
+    private UUID organiserId;
+    private UploadPermission uploadPermission;
     private LocalDateTime createdAt;
 }
