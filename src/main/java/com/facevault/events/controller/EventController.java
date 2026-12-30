@@ -26,7 +26,7 @@ public class EventController {
     private final EventService eventService;
 
     @PostMapping("/events")
-    public ResponseEntity<CreateEventResponse> createEvent (@RequestBody CreateEventRequest request, @AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<CreateEventResponse> createEvent (@Valid @RequestBody CreateEventRequest request, @AuthenticationPrincipal Jwt jwt){
         CreateEventResponse createdEvent = eventService.createEvent(request, UUID.fromString(jwt.getSubject()));
 
         return new ResponseEntity<>(createdEvent, HttpStatus.CREATED);
@@ -54,7 +54,7 @@ public class EventController {
         return ResponseEntity.ok("Event Deleted Successfully");
     }
     @PostMapping("/events/{id}")
-    public ResponseEntity<EventResponse> updateEvent(@PathVariable ("id") UUID id, @RequestBody UpdateEventRequest updatedEvent, @AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<EventResponse> updateEvent(@PathVariable ("id") UUID id, @Valid @RequestBody UpdateEventRequest updatedEvent, @AuthenticationPrincipal Jwt jwt){
         EventResponse eventResponse = eventService.updateEvent(id, updatedEvent, UUID.fromString(jwt.getSubject()));
         return ResponseEntity.ok(eventResponse);
     }

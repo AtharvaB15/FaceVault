@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 import java.util.UUID;
 
 import java.time.LocalDateTime;
@@ -29,6 +30,8 @@ public class Event {
     private String joinCode;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    // Lets the column be added to a table that already has events
+    @ColumnDefault("'MEMBERS'")
     private UploadPermission uploadPermission = UploadPermission.MEMBERS;
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "organiser_id", nullable = false)

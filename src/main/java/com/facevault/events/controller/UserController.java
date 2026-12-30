@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -33,13 +32,13 @@ public class UserController {
     }
 
     @GetMapping("/user/{id}")
-    public ResponseEntity<UserResponse> getUserById(@PathVariable("id") UUID uuid){
-        return ResponseEntity.ok(userService.getUserById(uuid));
-    }
-
-    @GetMapping("/user")
-    public ResponseEntity<List<UserResponse>> getAllUsers(){
-        return ResponseEntity.ok(userService.getAllUsers());
+    public ResponseEntity<UserResponse> getUserById(@PathVariable("id") UUID uuid, @AuthenticationPrincipal Jwt jwt){
+        UserResponse user = userService.getUserById(uuid);
+        // Emails are private to their owner
+        if (!uuid.toString().equals(jwt.getSubject())) {
+            user.setEmail(null);
+        }
+        return ResponseEntity.ok(user);
     }
 
     @DeleteMapping("/user/{id}")

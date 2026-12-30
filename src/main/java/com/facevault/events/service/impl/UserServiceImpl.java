@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -33,7 +32,7 @@ public class UserServiceImpl implements UserService {
     public UserResponse updateUser(UUID uuid, UpdateUserRequest userRequest) {
         User user = userRepo.findById(uuid)
                 .orElseThrow(()->
-                    new RuntimeException("User not found " + uuid)
+                    new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found")
                 );
         String email = EmailNormalizer.normalize(userRequest.getEmail());
         if (!email.equals(user.getEmail()) && userRepo.existsByEmail(email)) {
@@ -51,15 +50,8 @@ public class UserServiceImpl implements UserService {
     public UserResponse getUserById(UUID uuid) {
         User user = userRepo.findById(uuid)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found " + uuid));
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         return UserMapper.mapToUserResponse(user);
-    }
-
-    @Override
-    public List<UserResponse> getAllUsers() {
-        return userRepo.findAll().stream()
-                .map(UserMapper::mapToUserResponse)
-                .toList();
     }
 
     @Override
@@ -67,7 +59,7 @@ public class UserServiceImpl implements UserService {
     public void deleteUser(UUID uuid) {
         User user = userRepo.findById(uuid)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found " + uuid));
+                        new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
         if (eventRepo.existsByOrganiser_Uuid(uuid) || photoRepo.existsByUploadedBy_Uuid(uuid)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Delete your events and photos first");
         }

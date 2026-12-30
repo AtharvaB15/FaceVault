@@ -21,6 +21,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Instant;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -83,10 +84,49 @@ class AuthFlowTests {
         assertThat(saved.getPassword()).startsWith("$2").isNotEqualTo("password123");
 
         String token = token("a@example.com");
-        assertThat(send("GET", "/user/" + id, token, null).statusCode()).isEqualTo(200);
-        HttpResponse<String> all = send("GET", "/user", token, null);
-        assertThat(all.statusCode()).isEqualTo(200);
-        assertThat(all.body()).doesNotContain("password");
+        HttpResponse<String> own = send("GET", "/user/" + id, token, null);
+        assertThat(own.statusCode()).isEqualTo(200);
+        assertThat(own.body()).contains("a@example.com").doesNotContain("password");
+    }
+
+    @Test
+    void otherUsersEmailsArePrivate() throws Exception {
+        register("a@example.com");
+        String b = register("b@example.com");
+        String token = token("a@example.com");
+        HttpResponse<String> other = send("GET", "/user/" + b, token, null);
+        assertThat(other.statusCode()).isEqualTo(200);
+        assertThat(other.body()).contains("Test").doesNotContain("b@example.com");
+        assertThat(send("GET", "/user", token, null).statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void missingUsersGive404() throws Exception {
+        String id = register("a@example.com");
+        String token = token("a@example.com");
+        assertThat(send("GET", "/user/" + UUID.randomUUID(), token, null).statusCode()).isEqualTo(404);
+
+        // The token outlives the account
+        assertThat(send("DELETE", "/user/" + id, token, null).statusCode()).isEqualTo(200);
+        assertThat(send("GET", "/user/me", token, null).statusCode()).isEqualTo(404);
+        assertThat(send("DELETE", "/user/" + id, token, null).statusCode()).isEqualTo(404);
+        assertThat(send("POST", "/user/" + id, token,
+                "{\"name\":\"N\",\"email\":\"n@example.com\"}").statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void invalidEventsAreRejected() throws Exception {
+        register("a@example.com");
+        String token = token("a@example.com");
+        String id = JsonPath.read(send("POST", "/events", token, "{\"name\":\"Party\"}").body(), "$.id");
+        String tooLong = "x".repeat(256);
+        for (String path : new String[]{"/events", "/events/" + id}) {
+            for (String body : new String[]{"{}", "{\"name\":\"  \"}", "{\"name\":\"" + tooLong + "\"}",
+                    "{\"name\":\"P\",\"description\":\"" + tooLong + "\"}"}) {
+                assertThat(send("POST", path, token, body).statusCode()).as(path + " " + body).isEqualTo(400);
+            }
+        }
+        assertThat(eventRepo.count()).isEqualTo(1);
     }
 
     @Test
