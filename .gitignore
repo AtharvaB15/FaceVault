@@ -37,3 +37,7 @@ build/
 
 ### Uploaded photos ###
 /uploads/
+
+### Python ###
+__pycache__/
+/face-service/.venv/

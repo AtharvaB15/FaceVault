@@ -1,8 +1,10 @@
 package com.facevault.events.controller;
 
+import com.facevault.events.dto.FaceBoxResponse;
 import com.facevault.events.dto.PhotoFile;
 import com.facevault.events.dto.PhotoResponse;
 import com.facevault.events.dto.UpdatePhotoRequest;
+import com.facevault.events.service.FaceClient;
 import com.facevault.events.service.PhotoService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
@@ -62,5 +64,17 @@ public class PhotoController {
     public ResponseEntity<String> deletePhoto(@PathVariable("id") UUID id, @AuthenticationPrincipal Jwt jwt){
         photoService.deletePhoto(id, UUID.fromString(jwt.getSubject()));
         return ResponseEntity.ok("Photo Deleted Successfully");
+    }
+
+
+    private final FaceClient faceClient;
+
+    @GetMapping("/photos/{id}/faces")
+    public ResponseEntity<List<FaceBoxResponse>> getFaces(@PathVariable ("id") UUID id, @AuthenticationPrincipal Jwt jwt){
+        PhotoFile file = photoService.getPhotoFile(id, UUID.fromString(jwt.getSubject()));
+        List<FaceBoxResponse> faces = faceClient.detectedFaces(file.resource()).stream()
+                .map(face -> new FaceBoxResponse(face.box(), face.score()))
+                .toList();
+        return ResponseEntity.ok(faces);
     }
 }
