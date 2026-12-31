@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
@@ -38,9 +39,10 @@ public class FaceClient {
                         .retrieve()
                         .body(FacesResult.class)
                         .faces();
-            } catch (RestClientException e){
+            } catch (ResourceAccessException e){
                 throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Face service is unavailable", e);
-
+            } catch (RestClientException e){
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "Photo could not be processed", e);
             }
         }
     }

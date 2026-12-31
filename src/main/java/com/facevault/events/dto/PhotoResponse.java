@@ -1,5 +1,6 @@
 package com.facevault.events.dto;
 
+import com.facevault.events.entity.FaceStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,6 +21,8 @@ public class PhotoResponse {
     private String contentType;
     private long size;
     private String url;
+    private FaceStatus faceStatus;
+    private Integer faceCount;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

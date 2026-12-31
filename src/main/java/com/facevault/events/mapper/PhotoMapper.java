@@ -13,6 +13,8 @@ public class PhotoMapper {
                 photo.getContentType(),
                 photo.getSize(),
                 "/photos/" + photo.getId() + "/file",
+                photo.getFaceStatus(),
+                photo.getFaceCount(),
                 photo.getCreatedAt(),
                 photo.getUpdatedAt()
         );
